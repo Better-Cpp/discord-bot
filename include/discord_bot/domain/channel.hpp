@@ -33,31 +33,31 @@ enum class ChannelType : uint8_t {
 struct ChannelMention {
   Snowflake id;
   Snowflake guild_id;
-  ChannelType type{ChannelType::GuildText};
+  ChannelType type = ChannelType::GuildText;
   std::string name;
 };
 
 /// Source: https://docs.discord.com/developers/resources/channel#channel-object
 struct Channel {
   Snowflake id;
-  ChannelType type{ChannelType::GuildText};
+  ChannelType type = ChannelType::GuildText;
   std::optional<Snowflake> guild_id;
   std::optional<int32_t> position;
   // TODO: add permission_overwrites.
-  std::optional<std::string> name;
-  std::optional<std::string> topic;
-  bool nsfw{false};
+  std::string name;
+  std::string topic;
+  bool nsfw = false;
   std::optional<Snowflake> last_message_id;
   std::optional<uint32_t> bitrate;
   std::optional<uint32_t> user_limit;
   std::optional<uint32_t> rate_limit_per_user;
   std::vector<User> recipients;
-  std::optional<std::string> icon;
+  std::string icon;
   std::optional<Snowflake> owner_id;
   std::optional<Snowflake> application_id;
-  std::optional<bool> managed;
+  bool managed = false;
   std::optional<Snowflake> parent_id;
-  // TDOD: complete the rest of the fields as needed.
+  // TODO: complete the rest of the fields as needed.
 };
 
 } // namespace discord_bot::domain

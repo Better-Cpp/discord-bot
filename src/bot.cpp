@@ -1,8 +1,9 @@
-#include <print>
+#include <format>
 
 #include "convert.hpp"
 #include <discord_bot/bot.hpp>
 #include <discord_bot/domain/events.hpp>
+#include <discord_bot/logger.hpp>
 
 #include <dpp/dispatcher.h>
 #include <dpp/dpp.h>
@@ -32,8 +33,10 @@ Bot::Bot(std::string const& token)
 void Bot::run() { cluster.start(dpp::st_wait); }
 
 void Bot::on_log(dpp::log_t const& event) {
-  std::println(stderr, "[{}] {}: {}", dpp::utility::current_date_time(),
-               dpp::utility::loglevel(event.severity), event.message);
+  Logger::log(convert::to_log_level(event.severity),
+              std::format("[{}] {}: {}", dpp::utility::current_date_time(),
+                          dpp::utility::loglevel(event.severity),
+                          event.message));
 }
 
 void Bot::on_ready(dpp::ready_t const& event) {

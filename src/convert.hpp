@@ -7,9 +7,10 @@
 #include <discord_bot/domain/message.hpp>
 #include <discord_bot/domain/snowflake.hpp>
 #include <discord_bot/domain/user.hpp>
+#include <discord_bot/logger.hpp>
 
 namespace discord_bot::convert {
-std::optional<std::string> to_optional(std::string const& s);
+LogLevel to_log_level(dpp::loglevel severity);
 std::chrono::sys_time<std::chrono::milliseconds> to_time(std::time_t t);
 std::optional<std::chrono::sys_time<std::chrono::milliseconds>>
 to_optional_time(std::time_t t);

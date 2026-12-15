@@ -10,11 +10,20 @@
 
 namespace discord_bot::convert {
 
-// Basic types:
-std::optional<std::string> to_optional(std::string const& s) {
-  if (s.empty())
-    return std::nullopt;
-  return s;
+LogLevel to_log_level(dpp::loglevel severity) {
+  switch (severity) {
+  case dpp::ll_trace:
+  case dpp::ll_debug:
+    return LogLevel::debug;
+  case dpp::ll_info:
+    return LogLevel::info;
+  case dpp::ll_warning:
+    return LogLevel::warning;
+  case dpp::ll_error:
+  case dpp::ll_critical:
+    return LogLevel::error;
+  }
+  return LogLevel::info;
 }
 
 std::chrono::sys_time<std::chrono::milliseconds> to_time(std::time_t t) {
@@ -28,8 +37,6 @@ to_optional_time(std::time_t t) {
     return std::nullopt;
   return to_time(t);
 }
-
-// D++ types
 
 domain::Snowflake to_domain(dpp::snowflake id) {
   return domain::Snowflake{static_cast<std::uint64_t>(id)};
@@ -45,12 +52,11 @@ domain::User to_domain(dpp::user user) {
   return domain::User{.id = to_domain(user.id),
                       .username = user.username,
                       .discriminator = user.discriminator,
-                      .global_name = to_optional(user.global_name),
-                      .avatar = to_optional(user.avatar.to_string()),
+                      .global_name = user.global_name,
+                      .avatar = user.avatar.to_string(),
                       .bot = user.is_bot(),
                       .system = user.is_system(),
                       .mfa_enabled = user.is_mfa_enabled(),
-                      .banner = std::nullopt,
                       .verified = user.is_verified(),
                       .flags = user.flags};
 }
@@ -59,8 +65,8 @@ domain::Attachment to_domain(dpp::attachment const& a) {
   return domain::Attachment{
       .id = to_domain(a.id),
       .filename = a.filename,
-      .description = to_optional(a.description),
-      .content_type = to_optional(a.content_type),
+      .description = a.description,
+      .content_type = a.content_type,
       .size = a.size,
       .url = a.url,
       .proxy_url = a.proxy_url,
@@ -106,7 +112,7 @@ domain::Message to_domain(dpp::message const& m) {
   out.webhook_id = to_optional_domain(m.webhook_id);
   out.type =
       static_cast<domain::MessageType>(static_cast<std::uint8_t>(m.type));
-  out.flags = m.flags;
+  out.flags = static_cast<domain::MessageFlags>(m.flags);
   if (m.message_reference.message_id != 0 ||
       m.message_reference.channel_id != 0) {
     out.message_reference = to_domain(m.message_reference);
@@ -115,7 +121,6 @@ domain::Message to_domain(dpp::message const& m) {
   return out;
 }
 
-// Events
 domain::MessageCreate to_domain(dpp::message_create_t const& e) {
   return {.message = to_domain(e.msg),
           .guild_id = to_optional_domain(e.msg.guild_id),

@@ -77,20 +77,20 @@ struct MessageReference {
 
 /// Source:
 /// https://docs.discord.com/developers/resources/message#message-object-message-flags
-enum class MessageFlags : uint32_t {
-  Crossposted = 1 << 0,
-  IsCrosspost = 1 << 1,
-  SuppressEmbeds = 1 << 2,
-  SourceMessageDeleted = 1 << 3,
-  Urgent = 1 << 4,
-  HasThread = 1 << 5,
-  Ephemeral = 1 << 6,
-  Loading = 1 << 7,
-  FailedToMentionSomeRolesInThread = 1 << 8,
-  SuppressNotifications = 1 << 12,
-  IsVoiceMessage = 1 << 13,
-  HasSnapshot = 1 << 14,
-  IsComponentsV2 = 1 << 15,
+enum MessageFlags {
+  MESSAGE_CROSSPOSTED = 1 << 0,
+  MESSAGE_IS_CROSSPOST = 1 << 1,
+  MESSAGE_SUPPRESS_EMBEDS = 1 << 2,
+  MESSAGE_SOURCE_MESSAGE_DELETED = 1 << 3,
+  MESSAGE_URGENT = 1 << 4,
+  MESSAGE_HAS_THREAD = 1 << 5,
+  MESSAGE_EPHEMERAL = 1 << 6,
+  MESSAGE_LOADING = 1 << 7,
+  MESSAGE_FAILED_TO_MENTION_SOME_ROLES_IN_THREAD = 1 << 8,
+  MESSAGE_SUPPRESS_NOTIFICATIONS = 1 << 12,
+  MESSAGE_IS_VOICE_MESSAGE = 1 << 13,
+  MESSAGE_HAS_SNAPSHOT = 1 << 14,
+  MESSAGE_IS_COMPONENTS_V2 = 1 << 15,
 };
 
 /// Source: https://docs.discord.com/developers/resources/message#message-object
@@ -103,20 +103,20 @@ struct Message {
   std::chrono::sys_time<std::chrono::milliseconds> timestamp{};
   std::optional<std::chrono::sys_time<std::chrono::milliseconds>>
       edited_timestamp;
-  bool tts{false};
-  bool mention_everyone{false};
+  bool tts = false;
+  bool mention_everyone = false;
   std::vector<User> mentions;
   std::vector<Snowflake> mention_roles;
   std::vector<ChannelMention> mention_channels;
   std::vector<Attachment> attachments;
   std::vector<Embed> embeds;
   std::vector<Reaction> reactions;
-  std::optional<std::string> nonce;
-  bool pinned{false};
+  std::string nonce;
+  bool pinned = false;
   std::optional<Snowflake> webhook_id;
-  MessageType type{MessageType::Default};
+  MessageType type = MessageType::Default;
   // TODO: activity, application and application_id as needed
-  uint32_t flags{0};
+  MessageFlags flags = {};
   std::optional<MessageReference> message_reference;
   std::vector<Message> message_snapshots;
   std::unique_ptr<Message> referenced_message;

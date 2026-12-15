@@ -10,17 +10,17 @@ namespace discord_bot::domain {
 
 /// Source:
 /// https://docs.discord.com/developers/resources/message#embed-object-embed-media-flags
-enum class EmbedMediaFlags : uint32_t {
-  IS_ANIMATED = 1 << 5,
+enum EmbedMediaFlags {
+  EMBED_MEDIA_IS_ANIMATED = 1 << 5,
 };
 
 /// Source:
 /// https://docs.discord.com/developers/resources/message#embed-object-embed-flags
-enum class EmbedFlags : uint32_t {
-  CONTAINS_EXPLICIT_CONTENT = 1 << 4,
-  IS_CONTENT_INVENTORY_ENTRY = 1 << 5,
-  CONTAINS_GORE_CONTENT = 1 << 6,
-  CONTAINS_SELF_HARM_CONTENT = 1 << 7,
+enum EmbedFlags {
+  EMBED_CONTAINS_EXPLICIT_CONTENT = 1 << 4,
+  EMBED_IS_CONTENT_INVENTORY_ENTRY = 1 << 5,
+  EMBED_CONTAINS_GORE_CONTENT = 1 << 6,
+  EMBED_CONTAINS_SELF_HARM_CONTENT = 1 << 7,
 };
 
 /// Source:
@@ -28,7 +28,7 @@ enum class EmbedFlags : uint32_t {
 struct EmbedField {
   std::string name;
   std::string value;
-  std::optional<bool> is_inline;
+  bool is_inline = false;
 };
 
 /// Source:
