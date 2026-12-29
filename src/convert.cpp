@@ -116,15 +116,25 @@ domain::Message to_domain(dpp::message const& m) {
 }
 
 domain::MessageCreate to_domain(dpp::message_create_t const& e) {
+  std::optional<domain::ChannelType> channel_type;
+  if (auto const* ch = dpp::find_channel(e.msg.channel_id)) {
+    channel_type = static_cast<domain::ChannelType>(
+        static_cast<std::uint8_t>(ch->get_type()));
+  }
   return {.message = to_domain(e.msg),
           .guild_id = to_domain(e.msg.guild_id),
-          .channel_type = std::nullopt};
+          .channel_type = channel_type};
 }
 
 domain::MessageUpdate to_domain(dpp::message_update_t const& e) {
+  std::optional<domain::ChannelType> channel_type;
+  if (auto const* ch = dpp::find_channel(e.msg.channel_id)) {
+    channel_type = static_cast<domain::ChannelType>(
+        static_cast<std::uint8_t>(ch->get_type()));
+  }
   return {.message = to_domain(e.msg),
           .guild_id = to_domain(e.msg.guild_id),
-          .channel_type = std::nullopt};
+          .channel_type = channel_type};
 }
 
 domain::MessageDelete to_domain(dpp::message_delete_t const& e) {
