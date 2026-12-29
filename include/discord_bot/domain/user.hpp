@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <format>
 #include <optional>
 #include <ostream>
 #include <string>
@@ -10,7 +11,7 @@
 
 namespace discord_bot::domain {
 
-/// Source: https://docs.discord.com/developers/resources/user#user-object
+/// https://docs.discord.com/developers/resources/user#user-object
 struct User {
   Snowflake id;
   std::string username;
@@ -25,9 +26,9 @@ struct User {
   std::string locale;
   bool verified = false;
   std::string email;
-  std::optional<uint32_t> flags;
-  std::optional<uint8_t> premium_type;
-  std::optional<uint32_t> public_flags;
+  uint32_t flags = 0;
+  uint8_t premium_type = 0;
+  uint32_t public_flags = 0;
   // TODO: add other fields when needed
 
   [[nodiscard]] std::string_view display_name() const noexcept {

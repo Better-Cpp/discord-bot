@@ -8,13 +8,11 @@
 
 namespace discord_bot::domain {
 
-/// Source:
 /// https://docs.discord.com/developers/resources/message#embed-object-embed-media-flags
 enum EmbedMediaFlags {
   EMBED_MEDIA_IS_ANIMATED = 1 << 5,
 };
 
-/// Source:
 /// https://docs.discord.com/developers/resources/message#embed-object-embed-flags
 enum EmbedFlags {
   EMBED_CONTAINS_EXPLICIT_CONTENT = 1 << 4,
@@ -23,7 +21,6 @@ enum EmbedFlags {
   EMBED_CONTAINS_SELF_HARM_CONTENT = 1 << 7,
 };
 
-/// Source:
 /// https://docs.discord.com/developers/resources/message#embed-object-embed-field-structure
 struct EmbedField {
   std::string name;
@@ -31,64 +28,59 @@ struct EmbedField {
   bool is_inline = false;
 };
 
-/// Source:
 /// https://docs.discord.com/developers/resources/message#embed-object-embed-footer-structure
 struct EmbedFooter {
   std::string text;
-  std::optional<std::string> icon_url;
-  std::optional<std::string> proxy_icon_url;
+  std::string icon_url;
+  std::string proxy_icon_url;
 };
 
-/// Source:
 /// https://docs.discord.com/developers/resources/message#embed-object-embed-image-structure
 struct EmbedImage {
   std::string url;
-  std::optional<std::string> proxy_url;
+  std::string proxy_url;
   std::optional<uint32_t> height;
   std::optional<uint32_t> width;
-  std::optional<std::string> content_type;
-  std::optional<std::string> placeholder;
+  std::string content_type;
+  std::string placeholder;
   std::optional<uint8_t> placeholder_version;
-  std::optional<std::string> description;
-  std::optional<EmbedMediaFlags> flags;
+  std::string description;
+  EmbedMediaFlags flags = {};
 };
 
-/// Source:
 /// https://docs.discord.com/developers/resources/message#embed-object-embed-video-structure
 struct EmbedVideo {
-  std::optional<std::string> url;
-  std::optional<std::string> proxy_url;
+  std::string url;
+  std::string proxy_url;
   std::optional<uint32_t> height;
   std::optional<uint32_t> width;
-  std::optional<std::string> content_type;
-  std::optional<std::string> placeholder;
+  std::string content_type;
+  std::string placeholder;
   std::optional<uint8_t> placeholder_version;
-  std::optional<std::string> description;
-  std::optional<EmbedMediaFlags> flags;
+  std::string description;
+  EmbedMediaFlags flags = {};
 };
 
-/// Source:
 /// https://docs.discord.com/developers/resources/message#embed-object-embed-provider-structure
 struct EmbedProvider {
-  std::optional<std::string> name;
-  std::optional<std::string> url;
+  std::string name;
+  std::string url;
 };
 
-/// Source:
 /// https://docs.discord.com/developers/resources/message#embed-object-embed-author-structure
 struct EmbedAuthor {
   std::string name;
-  std::optional<std::string> url;
-  std::optional<std::string> icon_url;
-  std::optional<std::string> proxy_icon_url;
+  std::string url;
+  std::string icon_url;
+  std::string proxy_icon_url;
 };
 
-/// Source: https://docs.discord.com/developers/resources/message#embed-object
+/// https://docs.discord.com/developers/resources/message#embed-object
 struct Embed {
-  std::optional<std::string> title;
-  std::optional<std::string> type;
-  std::optional<std::string> description;
-  std::optional<std::string> url;
+  std::string title;
+  std::string type;
+  std::string description;
+  std::string url;
   std::optional<std::chrono::sys_time<std::chrono::milliseconds>> timestamp;
   std::optional<uint32_t> color;
   std::optional<EmbedFooter> footer;

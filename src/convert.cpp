@@ -42,12 +42,6 @@ domain::Snowflake to_domain(dpp::snowflake id) {
   return domain::Snowflake{static_cast<std::uint64_t>(id)};
 }
 
-std::optional<domain::Snowflake> to_optional_domain(dpp::snowflake id) {
-  if (id == 0)
-    return std::nullopt;
-  return to_domain(id);
-}
-
 domain::User to_domain(dpp::user user) {
   return domain::User{.id = to_domain(user.id),
                       .username = user.username,
@@ -80,9 +74,9 @@ domain::MessageReference to_domain(struct dpp::message::message_ref const& r) {
   return domain::MessageReference{
       .type = static_cast<domain::MessageRefType>(
           static_cast<std::uint8_t>(r.type)),
-      .message_id = to_optional_domain(r.message_id),
-      .channel_id = to_optional_domain(r.channel_id),
-      .guild_id = to_optional_domain(r.guild_id),
+      .message_id = to_domain(r.message_id),
+      .channel_id = to_domain(r.channel_id),
+      .guild_id = to_domain(r.guild_id),
       .fail_if_not_exists = r.fail_if_not_exists,
   };
 }
@@ -91,7 +85,7 @@ domain::Message to_domain(dpp::message const& m) {
   domain::Message out;
   out.id = to_domain(m.id);
   out.channel_id = to_domain(m.channel_id);
-  out.guild_id = to_optional_domain(m.guild_id);
+  out.guild_id = to_domain(m.guild_id);
   out.author = to_domain(m.author);
   out.content = m.content;
   out.timestamp = to_time(m.sent);
@@ -109,7 +103,7 @@ domain::Message to_domain(dpp::message const& m) {
     out.attachments.push_back(to_domain(a));
   }
   out.pinned = m.pinned;
-  out.webhook_id = to_optional_domain(m.webhook_id);
+  out.webhook_id = to_domain(m.webhook_id);
   out.type =
       static_cast<domain::MessageType>(static_cast<std::uint8_t>(m.type));
   out.flags = static_cast<domain::MessageFlags>(m.flags);
@@ -123,20 +117,20 @@ domain::Message to_domain(dpp::message const& m) {
 
 domain::MessageCreate to_domain(dpp::message_create_t const& e) {
   return {.message = to_domain(e.msg),
-          .guild_id = to_optional_domain(e.msg.guild_id),
+          .guild_id = to_domain(e.msg.guild_id),
           .channel_type = std::nullopt};
 }
 
 domain::MessageUpdate to_domain(dpp::message_update_t const& e) {
   return {.message = to_domain(e.msg),
-          .guild_id = to_optional_domain(e.msg.guild_id),
+          .guild_id = to_domain(e.msg.guild_id),
           .channel_type = std::nullopt};
 }
 
 domain::MessageDelete to_domain(dpp::message_delete_t const& e) {
   return {.id = to_domain(e.id),
           .channel_id = to_domain(e.channel_id),
-          .guild_id = to_optional_domain(e.guild_id)};
+          .guild_id = to_domain(e.guild_id)};
 }
 
 domain::MessageDeleteBulk to_domain(dpp::message_delete_bulk_t const& e) {
@@ -149,8 +143,8 @@ domain::MessageDeleteBulk to_domain(dpp::message_delete_bulk_t const& e) {
           : domain::Snowflake(
                 0); // For some reason, D++ stores them behind a pointer,
                     // even though the Discord API guarantees they exist.
-  out.guild_id = e.deleting_guild->id ? to_optional_domain(e.deleting_guild->id)
-                                      : std::nullopt;
+  out.guild_id =
+      e.deleting_guild ? to_domain(e.deleting_guild->id) : domain::Snowflake{0};
   return out;
 }
 

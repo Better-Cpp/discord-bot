@@ -16,7 +16,6 @@ std::optional<std::chrono::sys_time<std::chrono::milliseconds>>
 to_optional_time(std::time_t t);
 
 domain::Snowflake to_domain(dpp::snowflake id);
-std::optional<domain::Snowflake> to_optional_domain(dpp::snowflake id);
 
 domain::User to_domain(dpp::user user);
 domain::Attachment to_domain(dpp::attachment const& a);

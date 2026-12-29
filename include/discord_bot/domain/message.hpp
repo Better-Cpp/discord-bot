@@ -16,7 +16,6 @@
 
 namespace discord_bot::domain {
 
-/// Source:
 /// https://docs.discord.com/developers/resources/message#message-object-message-types
 enum class MessageType : uint8_t {
   Default = 0,
@@ -58,24 +57,21 @@ enum class MessageType : uint8_t {
   PollResult = 46,
 };
 
-/// Source:
 /// https://docs.discord.com/developers/resources/message#message-reference-types
 enum class MessageRefType : uint8_t {
   Default = 0,
   Forward = 1,
 };
 
-/// Source:
 /// https://docs.discord.com/developers/resources/message#message-reference-structure
 struct MessageReference {
   MessageRefType type{MessageRefType::Default};
-  std::optional<Snowflake> message_id;
-  std::optional<Snowflake> channel_id;
-  std::optional<Snowflake> guild_id;
-  std::optional<bool> fail_if_not_exists;
+  Snowflake message_id;
+  Snowflake channel_id;
+  Snowflake guild_id;
+  bool fail_if_not_exists = false;
 };
 
-/// Source:
 /// https://docs.discord.com/developers/resources/message#message-object-message-flags
 enum MessageFlags {
   MESSAGE_CROSSPOSTED = 1 << 0,
@@ -93,11 +89,11 @@ enum MessageFlags {
   MESSAGE_IS_COMPONENTS_V2 = 1 << 15,
 };
 
-/// Source: https://docs.discord.com/developers/resources/message#message-object
+/// https://docs.discord.com/developers/resources/message#message-object
 struct Message {
   Snowflake id;
   Snowflake channel_id;
-  std::optional<Snowflake> guild_id;
+  Snowflake guild_id;
   User author;
   std::string content;
   std::chrono::sys_time<std::chrono::milliseconds> timestamp{};
@@ -113,7 +109,7 @@ struct Message {
   std::vector<Reaction> reactions;
   std::string nonce;
   bool pinned = false;
-  std::optional<Snowflake> webhook_id;
+  Snowflake webhook_id;
   MessageType type = MessageType::Default;
   // TODO: activity, application and application_id as needed
   MessageFlags flags = {};

@@ -13,39 +13,35 @@
 
 namespace discord_bot::domain {
 
-/// Source:
 /// https://docs.discord.com/developers/events/gateway-events#message-create
 struct MessageCreate {
   Message message;
-  std::optional<Snowflake> guild_id;
+  Snowflake guild_id;
   std::optional<ChannelType> channel_type;
 };
 
-/// Source:
 /// https://docs.discord.com/developers/events/gateway-events#message-update
 struct MessageUpdate {
   Message message;
-  std::optional<Snowflake> guild_id;
+  Snowflake guild_id;
   std::optional<ChannelType> channel_type;
 };
 
-/// Source:
 /// https://docs.discord.com/developers/events/gateway-events#message-delete
 struct MessageDelete {
   Snowflake id;
   Snowflake channel_id;
-  std::optional<Snowflake> guild_id;
+  Snowflake guild_id;
 };
 
-/// Source:
 /// https://docs.discord.com/developers/events/gateway-events#message-delete-bulk
 struct MessageDeleteBulk {
   std::vector<Snowflake> ids;
   Snowflake channel_id;
-  std::optional<Snowflake> guild_id;
+  Snowflake guild_id;
 };
 
-/// Source: https://docs.discord.com/developers/events/gateway-events#ready
+/// https://docs.discord.com/developers/events/gateway-events#ready
 struct Ready {
   User user;
   std::vector<Snowflake> guild_ids;

@@ -10,7 +10,6 @@
 
 namespace discord_bot::domain {
 
-/// Source:
 /// https://docs.discord.com/developers/resources/channel#channel-object-channel-types
 enum class ChannelType : uint8_t {
   GuildText = 0,
@@ -28,7 +27,6 @@ enum class ChannelType : uint8_t {
   GuildMedia = 16,
 };
 
-/// Source:
 /// https://docs.discord.com/developers/resources/channel#channel-mention-object
 struct ChannelMention {
   Snowflake id;
@@ -37,26 +35,26 @@ struct ChannelMention {
   std::string name;
 };
 
-/// Source: https://docs.discord.com/developers/resources/channel#channel-object
+/// https://docs.discord.com/developers/resources/channel#channel-object
 struct Channel {
   Snowflake id;
   ChannelType type = ChannelType::GuildText;
-  std::optional<Snowflake> guild_id;
+  Snowflake guild_id;
   std::optional<int32_t> position;
   // TODO: add permission_overwrites.
   std::string name;
   std::string topic;
   bool nsfw = false;
-  std::optional<Snowflake> last_message_id;
+  Snowflake last_message_id;
   std::optional<uint32_t> bitrate;
   std::optional<uint32_t> user_limit;
   std::optional<uint32_t> rate_limit_per_user;
   std::vector<User> recipients;
   std::string icon;
-  std::optional<Snowflake> owner_id;
-  std::optional<Snowflake> application_id;
+  Snowflake owner_id;
+  Snowflake application_id;
   bool managed = false;
-  std::optional<Snowflake> parent_id;
+  Snowflake parent_id;
   // TODO: complete the rest of the fields as needed.
 };
 
