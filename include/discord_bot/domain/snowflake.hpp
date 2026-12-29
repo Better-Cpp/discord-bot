@@ -5,6 +5,7 @@
 #include <expected>
 #include <format>
 #include <functional>
+#include <ostream>
 #include <string>
 #include <string_view>
 
@@ -45,6 +46,10 @@ struct Snowflake {
   }
 
   [[nodiscard]] std::string to_string() const { return std::to_string(value); }
+
+  friend std::ostream& operator<<(std::ostream& os, Snowflake const& sf) {
+    return os << sf.value;
+  }
 
   constexpr auto operator<=>(Snowflake const&) const noexcept = default;
   constexpr bool operator==(Snowflake const&) const noexcept = default;

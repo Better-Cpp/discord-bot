@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <optional>
+#include <ostream>
 #include <string>
 #include <string_view>
 
@@ -39,6 +40,19 @@ struct User {
   [[nodiscard]] std::string mention() const {
     return "<@" + id.to_string() + ">";
   }
+
+  std::ostream& mention(std::ostream& out) const {
+    return out << "<@" << id << '>';
+  }
 };
 
 } // namespace discord_bot::domain
+
+template <> struct std::formatter<discord_bot::domain::User> {
+  constexpr auto parse(std::format_parse_context& ctx) { return ctx.begin(); }
+
+  auto format(discord_bot::domain::User const& user,
+              std::format_context& ctx) const {
+    return std::format_to(ctx.out(), "@{} ({})", user.username, user.id);
+  }
+};
