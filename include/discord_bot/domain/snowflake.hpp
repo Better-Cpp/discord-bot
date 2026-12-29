@@ -31,7 +31,9 @@ struct Snowflake {
     }
     uint64_t parsed = 0;
     auto const res = std::from_chars(sv.data(), sv.data() + sv.size(), parsed);
-    if (res.ec != std::errc{} || res.ptr != sv.data() + sv.size()) {
+    // 0 is a sentinel value representing an invalid Snowflake.
+    if (res.ec != std::errc{} || res.ptr != sv.data() + sv.size() ||
+        parsed == 0) {
       return std::unexpected(ParseError::invalid);
     }
     return Snowflake{parsed};

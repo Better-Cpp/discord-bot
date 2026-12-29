@@ -1,3 +1,4 @@
+#include <cstdio>
 #include <print>
 
 #include <discord_bot/logger.hpp>
@@ -23,9 +24,9 @@ constexpr std::string_view to_string(LogLevel level) {
 } // namespace
 
 void Logger::log(LogLevel level, std::string_view message) {
-  FILE* stream = (level == LogLevel::warning || level == LogLevel::error)
-                     ? stderr
-                     : stdout;
+  std::FILE* const stream =
+      (level == LogLevel::warning || level == LogLevel::error) ? stderr
+                                                               : stdout;
   std::println(stream, "[{}] {}", to_string(level), message);
 }
 
