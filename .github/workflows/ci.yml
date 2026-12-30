@@ -5,34 +5,53 @@ on:
     branches: [ main ]
   pull_request:
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
+jobs:
+  lint:
+    runs-on: ubuntu-latest
     steps:
-    - name: Checkout
-      uses: actions/checkout@v4
-    - name: Ban '<iostream>' project wide
-      run: |
-        if grep -rnE --include='*.cpp' --include='*.hpp' '^#include\s*<iostream>' src; then
-          echo "iostream is banned in this project"
-          exit 1
-        fi
-    - name: Install dependencies
-      run: |
-        sudo apt update
-        sudo apt install -y software-properties-common
-        sudo add-apt-repository ppa:ubuntu-toolchain-r/test -y
-        sudo apt update
-        sudo apt install -y gcc-16 g++-16 ninja-build python3-pip
-    - name: Get CMake 4.0+ and Ninja
-      uses: lukka/get-cmake@latest
-      with:
-        cmakeVersion: "4.0.x"
-        ninjaVersion: "latest"
-    - name: Install Conan
-      run: pip install conan
-    - name: Detect Conan profile
-      run: conan profile detect --force
-    - name: Conan build
-      run: conan build . --build=missing -pr:a profiles/gcc-16
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Ban '<iostream>' project wide
+        run: |
+          if grep -rnE --include='*.cpp' --include='*.hpp' '^\s*#include\s*<iostream>' src include; then
+            echo "iostream is banned in this project"
+            exit 1
+          fi
+      - name: Install latest clang-format
+        run: pipx install clang-format
+      - name: Check formatting
+        run: |
+          find src include -type f \( -name '*.cpp' -o -name '*.hpp' -o -name '*.h' -o -name '*.cc' -o -name '*.cxx' \) \
+            -exec clang-format --dry-run --Werror {} +
+
+  build:
+    needs: lint # Skip heavy GCC and Conan build if formatting or lint checks fail
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          sudo add-apt-repository ppa:ubuntu-toolchain-r/test -y
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-16 g++-16
+      - name: Get CMake 4.0+ and Ninja
+        uses: lukka/get-cmake@latest
+        with:
+          cmakeVersion: "4.0.x"
+          ninjaVersion: "latest"
+      - name: Install Conan
+        run: pipx install conan
+      - name: Cache Conan packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.conan2/p
+          key: conan-${{ runner.os }}-gcc16-${{ hashFiles('conanfile.py', 'profiles/gcc-16') }}
+          restore-keys: |
+            conan-${{ runner.os }}-gcc16-
+      - name: Conan build
+        run: conan build . --build=missing -pr:a profiles/gcc-16
