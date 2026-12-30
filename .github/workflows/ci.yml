@@ -53,5 +53,7 @@ jobs:
           key: conan-${{ runner.os }}-gcc16-${{ hashFiles('conanfile.py', 'profiles/gcc-16') }}
           restore-keys: |
             conan-${{ runner.os }}-gcc16-
+      - name: Detect Conan profile
+        run: conan profile detect --force
       - name: Conan build
         run: conan build . --build=missing -pr:a profiles/gcc-16
