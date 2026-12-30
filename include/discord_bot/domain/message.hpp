@@ -1,0 +1,159 @@
+#pragma once
+
+#include <chrono>
+#include <cstdint>
+#include <memory>
+#include <meta>
+#include <optional>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "attachment.hpp"
+#include "channel.hpp"
+#include "embed.hpp"
+#include "reaction.hpp"
+#include "snowflake.hpp"
+#include "user.hpp"
+
+namespace discord_bot::domain {
+
+/// https://docs.discord.com/developers/resources/message#message-object-message-types
+enum class MessageType : uint8_t {
+  Default = 0,
+  RecipientAdd = 1,
+  RecipientRemove = 2,
+  Call = 3,
+  ChannelNameChange = 4,
+  ChannelIconChange = 5,
+  ChannelPinnedMessage = 6,
+  UserJoin = 7,
+  GuildBoost = 8,
+  GuildBoostTier1 = 9,
+  GuildBoostTier2 = 10,
+  GuildBoostTier3 = 11,
+  ChannelFollowAdd = 12,
+  GuildDiscoveryDisqualified = 14,
+  GuildDiscoveryRequalified = 15,
+  GuildDiscoveryGracePeriodInitialWarning = 16,
+  GuildDiscoveryGracePeriodFinalWarning = 17,
+  ThreadCreated = 18,
+  Reply = 19,
+  ChatInputCommand = 20,
+  ThreadStarterMessage = 21,
+  GuildInviteReminder = 22,
+  ContextMenuCommand = 23,
+  AutoModerationAction = 24,
+  RoleSubscriptionPurchase = 25,
+  InteractionPremiumUpsell = 26,
+  StageStart = 27,
+  StageEnd = 28,
+  StageSpeaker = 29,
+  StageTopic = 31,
+  GuildApplicationPremiumSubscription = 32,
+  GuildIncidentAlertModeEnabled = 36,
+  GuildIncidentAlertModeDisabled = 37,
+  GuildIncidentReportRaid = 38,
+  GuildIncidentReportFalseAlarm = 39,
+  PurchaseNotification = 44,
+  PollResult = 46,
+};
+
+/// https://docs.discord.com/developers/resources/message#message-reference-types
+enum class MessageRefType : uint8_t {
+  Default = 0,
+  Forward = 1,
+};
+
+/// https://docs.discord.com/developers/resources/message#message-reference-structure
+struct MessageReference {
+  MessageRefType type{MessageRefType::Default};
+  Snowflake message_id;
+  Snowflake channel_id;
+  Snowflake guild_id;
+  bool fail_if_not_exists = false;
+};
+
+/// https://docs.discord.com/developers/resources/message#message-object-message-flags
+enum MessageFlags {
+  MESSAGE_CROSSPOSTED = 1 << 0,
+  MESSAGE_IS_CROSSPOST = 1 << 1,
+  MESSAGE_SUPPRESS_EMBEDS = 1 << 2,
+  MESSAGE_SOURCE_MESSAGE_DELETED = 1 << 3,
+  MESSAGE_URGENT = 1 << 4,
+  MESSAGE_HAS_THREAD = 1 << 5,
+  MESSAGE_EPHEMERAL = 1 << 6,
+  MESSAGE_LOADING = 1 << 7,
+  MESSAGE_FAILED_TO_MENTION_SOME_ROLES_IN_THREAD = 1 << 8,
+  MESSAGE_SUPPRESS_NOTIFICATIONS = 1 << 12,
+  MESSAGE_IS_VOICE_MESSAGE = 1 << 13,
+  MESSAGE_HAS_SNAPSHOT = 1 << 14,
+  MESSAGE_IS_COMPONENTS_V2 = 1 << 15,
+};
+
+/// https://docs.discord.com/developers/resources/message#message-object
+struct Message {
+  Snowflake id;
+  Snowflake channel_id;
+  Snowflake guild_id;
+  User author;
+  std::string content;
+  std::chrono::sys_time<std::chrono::milliseconds> timestamp{};
+  std::optional<std::chrono::sys_time<std::chrono::milliseconds>>
+      edited_timestamp;
+  bool tts = false;
+  bool mention_everyone = false;
+  std::vector<User> mentions;
+  std::vector<Snowflake> mention_roles;
+  std::vector<ChannelMention> mention_channels;
+  std::vector<Attachment> attachments;
+  std::vector<Embed> embeds;
+  std::vector<Reaction> reactions;
+  std::string nonce;
+  bool pinned = false;
+  Snowflake webhook_id;
+  MessageType type = MessageType::Default;
+  // TODO: activity, application and application_id as needed
+  MessageFlags flags = {};
+  std::optional<MessageReference> message_reference;
+  std::vector<Message> message_snapshots;
+  std::unique_ptr<Message> referenced_message;
+  // TODO: interaction_metadata, interaction, thread, components, sticker_items
+  // and stickers
+  std::optional<uint64_t> position;
+
+  Message() = default;
+  Message(Message const& other);
+  Message& operator=(Message const& other);
+  Message(Message&&) noexcept = default;
+  Message& operator=(Message&&) noexcept = default;
+  ~Message() = default;
+};
+
+inline Message::Message(Message const& other) {
+  constexpr auto ctx = std::meta::access_context::current();
+  template for (constexpr auto m : std::define_static_array(
+                    std::meta::nonstatic_data_members_of(^^Message, ctx))) {
+    using MemberType = typename[:std::meta::type_of(m):];
+    if constexpr (requires(MemberType const& p) {
+                    *p;
+                    std::make_unique<typename MemberType::element_type>(*p);
+                  }) {
+      this->[:m:] = other.[:m:]
+          ? std::make_unique<typename MemberType::element_type>(*other.[:m:])
+          : nullptr;
+    } else {
+      this->[:m:] = other.[:m:];
+    }
+  }
+}
+
+inline Message& Message::operator=(Message const& other) {
+  if (this != &other) {
+    Message tmp(other);
+    *this = std::move(tmp);
+  }
+  return *this;
+}
+
+} // namespace discord_bot::domain

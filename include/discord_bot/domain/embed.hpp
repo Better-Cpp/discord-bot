@@ -1,0 +1,95 @@
+#pragma once
+
+#include <chrono>
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <vector>
+
+namespace discord_bot::domain {
+
+/// https://docs.discord.com/developers/resources/message#embed-object-embed-media-flags
+enum EmbedMediaFlags {
+  EMBED_MEDIA_IS_ANIMATED = 1 << 5,
+};
+
+/// https://docs.discord.com/developers/resources/message#embed-object-embed-flags
+enum EmbedFlags {
+  EMBED_CONTAINS_EXPLICIT_CONTENT = 1 << 4,
+  EMBED_IS_CONTENT_INVENTORY_ENTRY = 1 << 5,
+  EMBED_CONTAINS_GORE_CONTENT = 1 << 6,
+  EMBED_CONTAINS_SELF_HARM_CONTENT = 1 << 7,
+};
+
+/// https://docs.discord.com/developers/resources/message#embed-object-embed-field-structure
+struct EmbedField {
+  std::string name;
+  std::string value;
+  bool is_inline = false;
+};
+
+/// https://docs.discord.com/developers/resources/message#embed-object-embed-footer-structure
+struct EmbedFooter {
+  std::string text;
+  std::string icon_url;
+  std::string proxy_icon_url;
+};
+
+/// https://docs.discord.com/developers/resources/message#embed-object-embed-image-structure
+struct EmbedImage {
+  std::string url;
+  std::string proxy_url;
+  std::optional<uint32_t> height;
+  std::optional<uint32_t> width;
+  std::string content_type;
+  std::string placeholder;
+  std::optional<uint8_t> placeholder_version;
+  std::string description;
+  EmbedMediaFlags flags = {};
+};
+
+/// https://docs.discord.com/developers/resources/message#embed-object-embed-video-structure
+struct EmbedVideo {
+  std::string url;
+  std::string proxy_url;
+  std::optional<uint32_t> height;
+  std::optional<uint32_t> width;
+  std::string content_type;
+  std::string placeholder;
+  std::optional<uint8_t> placeholder_version;
+  std::string description;
+  EmbedMediaFlags flags = {};
+};
+
+/// https://docs.discord.com/developers/resources/message#embed-object-embed-provider-structure
+struct EmbedProvider {
+  std::string name;
+  std::string url;
+};
+
+/// https://docs.discord.com/developers/resources/message#embed-object-embed-author-structure
+struct EmbedAuthor {
+  std::string name;
+  std::string url;
+  std::string icon_url;
+  std::string proxy_icon_url;
+};
+
+/// https://docs.discord.com/developers/resources/message#embed-object
+struct Embed {
+  std::string title;
+  std::string type;
+  std::string description;
+  std::string url;
+  std::optional<std::chrono::sys_time<std::chrono::milliseconds>> timestamp;
+  std::optional<uint32_t> color;
+  std::optional<EmbedFooter> footer;
+  std::optional<EmbedImage> image;
+  std::optional<EmbedImage> thumbnail;
+  std::optional<EmbedVideo> video;
+  std::optional<EmbedProvider> provider;
+  std::optional<EmbedAuthor> author;
+  std::vector<EmbedField> fields;
+};
+
+} // namespace discord_bot::domain
