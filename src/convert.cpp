@@ -2,9 +2,9 @@
 #include <ranges>
 #include <vector>
 
-#include <dpp/snowflake.h>
 #include <dpp/cluster.h>
 #include <dpp/message.h>
+#include <dpp/snowflake.h>
 
 #include "convert.hpp"
 #include "discord_bot/domain/snowflake.hpp"
