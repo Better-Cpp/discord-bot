@@ -3,8 +3,10 @@
 #include <chrono>
 #include <cstdint>
 #include <memory>
+#include <meta>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "attachment.hpp"
@@ -128,52 +130,28 @@ struct Message {
   ~Message() = default;
 };
 
-inline Message::Message(Message const& other)
-    : id(other.id), channel_id(other.channel_id), guild_id(other.guild_id),
-      author(other.author), content(other.content), timestamp(other.timestamp),
-      edited_timestamp(other.edited_timestamp), tts(other.tts),
-      mention_everyone(other.mention_everyone), mentions(other.mentions),
-      mention_roles(other.mention_roles),
-      mention_channels(other.mention_channels), attachments(other.attachments),
-      embeds(other.embeds), reactions(other.reactions), nonce(other.nonce),
-      pinned(other.pinned), webhook_id(other.webhook_id), type(other.type),
-      flags(other.flags), message_reference(other.message_reference),
-      message_snapshots(other.message_snapshots),
-      referenced_message(
-          other.referenced_message
-              ? std::make_unique<Message>(*other.referenced_message)
-              : nullptr),
-      position(other.position) {}
+inline Message::Message(Message const& other) {
+  constexpr auto ctx = std::meta::access_context::current();
+  template for (constexpr auto m : std::define_static_array(
+                    std::meta::nonstatic_data_members_of(^^Message, ctx))) {
+    using MemberType = typename[:std::meta::type_of(m):];
+    if constexpr (requires(MemberType const& p) {
+                    *p;
+                    std::make_unique<typename MemberType::element_type>(*p);
+                  }) {
+      this->[:m:] = other.[:m:]
+          ? std::make_unique<typename MemberType::element_type>(*other.[:m:])
+          : nullptr;
+    } else {
+      this->[:m:] = other.[:m:];
+    }
+  }
+}
 
 inline Message& Message::operator=(Message const& other) {
   if (this != &other) {
-    id = other.id;
-    channel_id = other.channel_id;
-    guild_id = other.guild_id;
-    author = other.author;
-    content = other.content;
-    timestamp = other.timestamp;
-    edited_timestamp = other.edited_timestamp;
-    tts = other.tts;
-    mention_everyone = other.mention_everyone;
-    mentions = other.mentions;
-    mention_roles = other.mention_roles;
-    mention_channels = other.mention_channels;
-    attachments = other.attachments;
-    embeds = other.embeds;
-    reactions = other.reactions;
-    nonce = other.nonce;
-    pinned = other.pinned;
-    webhook_id = other.webhook_id;
-    type = other.type;
-    flags = other.flags;
-    message_reference = other.message_reference;
-    message_snapshots = other.message_snapshots;
-    referenced_message =
-        other.referenced_message
-            ? std::make_unique<Message>(*other.referenced_message)
-            : nullptr;
-    position = other.position;
+    Message tmp(other);
+    *this = std::move(tmp);
   }
   return *this;
 }

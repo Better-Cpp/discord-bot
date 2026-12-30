@@ -1,12 +1,13 @@
-#include <dpp/snowflake.h>
 #include <optional>
 #include <ranges>
+#include <vector>
+
+#include <dpp/snowflake.h>
+#include <dpp/cluster.h>
+#include <dpp/message.h>
 
 #include "convert.hpp"
 #include "discord_bot/domain/snowflake.hpp"
-#include <dpp/cluster.h>
-#include <dpp/message.h>
-#include <vector>
 
 namespace discord_bot::convert {
 
@@ -42,7 +43,16 @@ domain::Snowflake to_domain(dpp::snowflake id) {
   return domain::Snowflake{static_cast<std::uint64_t>(id)};
 }
 
-domain::User to_domain(dpp::user user) {
+// D++ message events omit channel_type; look it up from the channel cache.
+std::optional<domain::ChannelType> to_channel_type(dpp::snowflake const& id) {
+  if (auto const* ch = dpp::find_channel(id)) {
+    return static_cast<domain::ChannelType>(
+        static_cast<std::uint8_t>(ch->get_type()));
+  }
+  return std::nullopt;
+}
+
+domain::User to_domain(dpp::user const& user) {
   return domain::User{.id = to_domain(user.id),
                       .username = user.username,
                       .discriminator = user.discriminator,
@@ -92,16 +102,19 @@ domain::Message to_domain(dpp::message const& m) {
   out.edited_timestamp = to_optional_time(m.edited);
   out.tts = m.tts;
   out.mention_everyone = m.mention_everyone;
-  for (auto const& mention : m.mentions) {
-    out.mentions.push_back(
-        to_domain(mention.first)); // pair<user, guild_member>
-  }
-  for (auto const role : m.mention_roles) {
-    out.mention_roles.push_back(to_domain(role));
-  }
-  for (auto const& a : m.attachments) {
-    out.attachments.push_back(to_domain(a));
-  }
+  out.mentions = m.mentions | std::views::transform([](auto const& mention) {
+                   return to_domain(mention.first);
+                 }) |
+                 std::ranges::to<std::vector>();
+  out.mention_roles = m.mention_roles |
+                      std::views::transform([](dpp::snowflake const role) {
+                        return to_domain(role);
+                      }) |
+                      std::ranges::to<std::vector>();
+  out.attachments = m.attachments |
+                    std::views::transform(
+                        [](dpp::attachment const& a) { return to_domain(a); }) |
+                    std::ranges::to<std::vector>();
   out.pinned = m.pinned;
   out.webhook_id = to_domain(m.webhook_id);
   out.type =
@@ -116,25 +129,15 @@ domain::Message to_domain(dpp::message const& m) {
 }
 
 domain::MessageCreate to_domain(dpp::message_create_t const& e) {
-  std::optional<domain::ChannelType> channel_type;
-  if (auto const* ch = dpp::find_channel(e.msg.channel_id)) {
-    channel_type = static_cast<domain::ChannelType>(
-        static_cast<std::uint8_t>(ch->get_type()));
-  }
   return {.message = to_domain(e.msg),
           .guild_id = to_domain(e.msg.guild_id),
-          .channel_type = channel_type};
+          .channel_type = to_channel_type(e.msg.channel_id)};
 }
 
 domain::MessageUpdate to_domain(dpp::message_update_t const& e) {
-  std::optional<domain::ChannelType> channel_type;
-  if (auto const* ch = dpp::find_channel(e.msg.channel_id)) {
-    channel_type = static_cast<domain::ChannelType>(
-        static_cast<std::uint8_t>(ch->get_type()));
-  }
   return {.message = to_domain(e.msg),
           .guild_id = to_domain(e.msg.guild_id),
-          .channel_type = channel_type};
+          .channel_type = to_channel_type(e.msg.channel_id)};
 }
 
 domain::MessageDelete to_domain(dpp::message_delete_t const& e) {
@@ -145,8 +148,10 @@ domain::MessageDelete to_domain(dpp::message_delete_t const& e) {
 
 domain::MessageDeleteBulk to_domain(dpp::message_delete_bulk_t const& e) {
   domain::MessageDeleteBulk out;
-  for (auto const id : e.deleted)
-    out.ids.push_back(to_domain(id));
+  out.ids = e.deleted | std::views::transform([](dpp::snowflake const id) {
+              return to_domain(id);
+            }) |
+            std::ranges::to<std::vector>();
   out.channel_id =
       e.deleting_channel
           ? to_domain(e.deleting_channel->id)

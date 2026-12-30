@@ -2,9 +2,9 @@
 
 #include <concepts>
 #include <string>
+#include <utility>
 
 #include <dpp/dpp.h>
-#include <utility>
 
 #include <discord_bot/domain/events.hpp>
 #include <discord_bot/event_dispatcher.hpp>

@@ -1,12 +1,12 @@
 #include <format>
 
+#include <dpp/dispatcher.h>
+#include <dpp/dpp.h>
+
 #include "convert.hpp"
 #include <discord_bot/bot.hpp>
 #include <discord_bot/domain/events.hpp>
 #include <discord_bot/logger.hpp>
-
-#include <dpp/dispatcher.h>
-#include <dpp/dpp.h>
 
 namespace discord_bot {
 
