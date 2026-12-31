@@ -23,14 +23,10 @@ Copy `config.example.toml` to `config.toml` and set your bot token:
 token = "BOT_TOKEN"
 ```
 
-`config.toml` is ignored by git. On POSIX, the bot warns if its permissions are not `0600` when loading.
+`config.toml` is ignored by git. the bot warns if its permissions are not `0600` when loading.
 
 ## Run
 ### POSIX
 ```bash
 ./build/Release/src/bot --config config.toml
-```
-### Windows
-```bash
-.\build\Release\src\bot --config config.toml
 ```
