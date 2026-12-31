@@ -1,4 +1,4 @@
-﻿# discord-bot
+# discord-bot
 
 A C++ discord bot for the Better-Cpp discord server
 
