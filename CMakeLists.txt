@@ -10,4 +10,5 @@ set(glaze_ENABLE_REFLECTION26 ON)
 find_package(dpp REQUIRED)
 find_package(glaze REQUIRED)
 
+add_compile_options(-freflection)
 add_subdirectory(src)
