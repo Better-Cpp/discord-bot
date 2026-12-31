@@ -2,15 +2,11 @@
 
 #include <print>
 #include <string>
+#include <sys/stat.h>
 
 #include <glaze/toml.hpp>
 
-#ifndef _WIN32
-#include <sys/stat.h>
-#endif
-
 void check_config_permissions(std::string const& filename) {
-#ifndef _WIN32
   struct stat st{};
   if (stat(filename.c_str(), &st) == 0) {
     auto const perms = st.st_mode & 0777;
@@ -19,9 +15,6 @@ void check_config_permissions(std::string const& filename) {
                    filename, perms);
     }
   }
-#else
-  (void)filename;
-#endif
 }
 
 int load_config(std::string const& filename, Config& config) {
