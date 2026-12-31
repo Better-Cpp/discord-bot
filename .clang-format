@@ -1,4 +1,4 @@
 BasedOnStyle: LLVM
-DerivePointerAlignment: false
+TabWidth: 2
 PointerAlignment: Left
-QualifierAlignment: Right
+IndentCaseLabels: true
