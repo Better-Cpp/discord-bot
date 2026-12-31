@@ -5,7 +5,7 @@
 
 #include <discord_bot/bot.hpp>
 
-#include "parser.hpp"
+#include "config.hpp"
 
 void print_usage(std::string_view prog) {
   std::println(stderr, "Usage: {} [--config <filename>]", prog);
