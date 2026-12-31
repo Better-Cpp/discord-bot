@@ -8,5 +8,5 @@ compiler.libcxx=libstdc++11
 build_type=Release
 
 [conf]
-&:tools.build:cxxflags=["-freflection"]
+tools.build:compiler_executables={"c": "gcc-16", "cpp": "g++-16"}
 tools.cmake.cmaketoolchain:generator=Ninja
