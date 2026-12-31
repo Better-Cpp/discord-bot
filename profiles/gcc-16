@@ -5,6 +5,7 @@ compiler=gcc
 compiler.version=16
 compiler.cppstd=26
 compiler.libcxx=libstdc++11
+build_type=Release
 
 [conf]
 &:tools.build:cxxflags=["-freflection"]
