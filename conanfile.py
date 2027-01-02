@@ -8,6 +8,7 @@ class DiscordBot(ConanFile):
 
     def requirements(self):
         self.requires("dpp/10.0.35")
+        self.requires("glaze/9.1.0")
 
     def layout(self):
         cmake_layout(self)
