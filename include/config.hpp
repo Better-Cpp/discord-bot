@@ -1,5 +1,6 @@
 #pragma once
 
+#include <optional>
 #include <string>
 
 #include <dpp/dpp.h>
@@ -23,4 +24,4 @@ template <> struct glz::meta<dpp::snowflake> {
   static constexpr auto value = glz::custom<read, write>;
 };
 
-int load_config(std::string const& filename, Config& config);
+std::optional<Config> load_config(std::string const& filename);
